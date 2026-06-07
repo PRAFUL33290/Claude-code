@@ -1,0 +1,1099 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Claude Code — Histoire & Évolution</title>
+  <style>
+    /* ── Reset & Base ── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:        #0a0b0f;
+      --surface:   #111218;
+      --card:      #16181f;
+      --border:    #1e2030;
+      --accent:    #d4a853;
+      --accent2:   #8b5cf6;
+      --accent3:   #06b6d4;
+      --text:      #e8eaf0;
+      --muted:     #6b7280;
+      --glow:      rgba(212,168,83,.15);
+      --glow2:     rgba(139,92,246,.12);
+      --radius:    16px;
+      --font:      'Inter', 'Segoe UI', system-ui, sans-serif;
+      --mono:      'JetBrains Mono', 'Fira Code', 'Cascadia Code', monospace;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: var(--font);
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.7;
+      overflow-x: hidden;
+    }
+
+    /* ── Noise texture overlay ── */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.03'/%3E%3C/svg%3E");
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* ── Ambient background glows ── */
+    .ambient {
+      position: fixed;
+      border-radius: 50%;
+      filter: blur(120px);
+      pointer-events: none;
+      z-index: 0;
+    }
+    .ambient-1 {
+      width: 600px; height: 600px;
+      background: radial-gradient(circle, rgba(139,92,246,.08) 0%, transparent 70%);
+      top: -200px; left: -200px;
+    }
+    .ambient-2 {
+      width: 500px; height: 500px;
+      background: radial-gradient(circle, rgba(212,168,83,.06) 0%, transparent 70%);
+      bottom: 0; right: -100px;
+    }
+    .ambient-3 {
+      width: 400px; height: 400px;
+      background: radial-gradient(circle, rgba(6,182,212,.05) 0%, transparent 70%);
+      top: 50%; left: 50%; transform: translate(-50%,-50%);
+    }
+
+    /* ── Layout ── */
+    .container {
+      position: relative;
+      z-index: 1;
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    /* ── Navigation ── */
+    nav {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      background: rgba(10,11,15,.8);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .nav-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px 24px;
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+
+    .nav-logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 1rem;
+      letter-spacing: -.01em;
+    }
+
+    .logo-icon {
+      width: 32px; height: 32px;
+      background: linear-gradient(135deg, var(--accent2), var(--accent));
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 32px;
+      list-style: none;
+    }
+
+    .nav-links a {
+      color: var(--muted);
+      text-decoration: none;
+      font-size: .875rem;
+      transition: color .2s;
+    }
+    .nav-links a:hover { color: var(--text); }
+
+    /* ── Hero ── */
+    .hero {
+      padding: 100px 0 80px;
+      text-align: center;
+    }
+
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(139,92,246,.1);
+      border: 1px solid rgba(139,92,246,.25);
+      border-radius: 100px;
+      padding: 6px 16px;
+      font-size: .75rem;
+      font-family: var(--mono);
+      color: var(--accent2);
+      letter-spacing: .05em;
+      text-transform: uppercase;
+      margin-bottom: 32px;
+    }
+
+    .hero-badge-dot {
+      width: 6px; height: 6px;
+      border-radius: 50%;
+      background: var(--accent2);
+      animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: .4; transform: scale(.8); }
+    }
+
+    .hero h1 {
+      font-size: clamp(2.5rem, 6vw, 5rem);
+      font-weight: 800;
+      letter-spacing: -.04em;
+      line-height: 1.05;
+      margin-bottom: 24px;
+    }
+
+    .gradient-text {
+      background: linear-gradient(135deg, var(--accent) 0%, var(--accent2) 50%, var(--accent3) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .hero-sub {
+      font-size: 1.2rem;
+      color: var(--muted);
+      max-width: 560px;
+      margin: 0 auto 48px;
+      line-height: 1.6;
+    }
+
+    .hero-cta {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      background: linear-gradient(135deg, var(--accent2), var(--accent));
+      border: none;
+      border-radius: 12px;
+      padding: 14px 28px;
+      color: #fff;
+      font-size: .95rem;
+      font-weight: 600;
+      text-decoration: none;
+      cursor: pointer;
+      transition: opacity .2s, transform .2s;
+      box-shadow: 0 8px 32px rgba(139,92,246,.3);
+    }
+    .hero-cta:hover { opacity: .9; transform: translateY(-1px); }
+
+    /* ── Terminal Hero Visual ── */
+    .hero-terminal {
+      margin: 64px auto 0;
+      max-width: 680px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      overflow: hidden;
+      box-shadow: 0 32px 80px rgba(0,0,0,.6), 0 0 0 1px rgba(255,255,255,.04);
+    }
+
+    .terminal-bar {
+      background: #1a1c25;
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .terminal-dot {
+      width: 12px; height: 12px;
+      border-radius: 50%;
+    }
+    .dot-red   { background: #ff5f57; }
+    .dot-yellow{ background: #febc2e; }
+    .dot-green { background: #28c840; }
+
+    .terminal-title {
+      flex: 1;
+      text-align: center;
+      font-size: .75rem;
+      color: var(--muted);
+      font-family: var(--mono);
+    }
+
+    .terminal-body {
+      padding: 24px;
+      font-family: var(--mono);
+      font-size: .85rem;
+      line-height: 1.9;
+    }
+
+    .t-prompt { color: var(--accent2); }
+    .t-cmd    { color: var(--text); }
+    .t-comment{ color: var(--muted); }
+    .t-output { color: var(--accent3); }
+    .t-success{ color: #4ade80; }
+    .t-gold   { color: var(--accent); }
+    .t-cursor {
+      display: inline-block;
+      width: 8px; height: 14px;
+      background: var(--accent2);
+      vertical-align: middle;
+      animation: blink .9s step-end infinite;
+    }
+    @keyframes blink { 50% { opacity: 0; } }
+
+    /* ── Section headers ── */
+    .section-label {
+      font-family: var(--mono);
+      font-size: .75rem;
+      color: var(--accent);
+      text-transform: uppercase;
+      letter-spacing: .12em;
+      margin-bottom: 12px;
+    }
+
+    .section-title {
+      font-size: clamp(1.8rem, 3.5vw, 2.6rem);
+      font-weight: 700;
+      letter-spacing: -.02em;
+      line-height: 1.15;
+      margin-bottom: 16px;
+    }
+
+    .section-desc {
+      color: var(--muted);
+      max-width: 560px;
+      font-size: 1rem;
+    }
+
+    /* ── Stats ── */
+    .stats {
+      padding: 80px 0;
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 2px;
+      background: var(--border);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+    }
+
+    .stat-card {
+      background: var(--surface);
+      padding: 40px 32px;
+      text-align: center;
+      transition: background .2s;
+    }
+    .stat-card:hover { background: var(--card); }
+
+    .stat-value {
+      font-size: 2.8rem;
+      font-weight: 800;
+      letter-spacing: -.04em;
+      line-height: 1;
+      margin-bottom: 8px;
+    }
+
+    .stat-label {
+      font-size: .8rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: .08em;
+    }
+
+    /* ── Timeline ── */
+    .timeline-section {
+      padding: 100px 0;
+    }
+
+    .timeline-header {
+      margin-bottom: 64px;
+    }
+
+    .timeline {
+      position: relative;
+    }
+
+    .timeline::before {
+      content: '';
+      position: absolute;
+      left: 32px;
+      top: 0; bottom: 0;
+      width: 1px;
+      background: linear-gradient(to bottom, transparent, var(--border) 10%, var(--border) 90%, transparent);
+    }
+
+    .timeline-item {
+      display: flex;
+      gap: 40px;
+      margin-bottom: 48px;
+      position: relative;
+    }
+
+    .timeline-marker {
+      flex-shrink: 0;
+      width: 64px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .timeline-dot {
+      width: 16px; height: 16px;
+      border-radius: 50%;
+      border: 2px solid var(--border);
+      background: var(--surface);
+      position: relative;
+      z-index: 2;
+      transition: all .2s;
+    }
+
+    .timeline-item:hover .timeline-dot {
+      border-color: var(--accent2);
+      box-shadow: 0 0 16px rgba(139,92,246,.4);
+    }
+
+    .timeline-dot.active {
+      background: var(--accent2);
+      border-color: var(--accent2);
+      box-shadow: 0 0 20px rgba(139,92,246,.5);
+    }
+
+    .timeline-date {
+      font-family: var(--mono);
+      font-size: .7rem;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+
+    .timeline-card {
+      flex: 1;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 28px;
+      transition: border-color .2s, box-shadow .2s;
+    }
+
+    .timeline-item:hover .timeline-card {
+      border-color: rgba(139,92,246,.3);
+      box-shadow: 0 8px 32px rgba(139,92,246,.08);
+    }
+
+    .timeline-tag {
+      display: inline-block;
+      background: rgba(212,168,83,.1);
+      border: 1px solid rgba(212,168,83,.2);
+      color: var(--accent);
+      font-size: .7rem;
+      font-family: var(--mono);
+      padding: 3px 10px;
+      border-radius: 100px;
+      margin-bottom: 12px;
+      text-transform: uppercase;
+      letter-spacing: .06em;
+    }
+
+    .timeline-card h3 {
+      font-size: 1.15rem;
+      font-weight: 600;
+      letter-spacing: -.01em;
+      margin-bottom: 10px;
+    }
+
+    .timeline-card p {
+      color: var(--muted);
+      font-size: .9rem;
+      line-height: 1.7;
+    }
+
+    .timeline-features {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 16px;
+    }
+
+    .feature-chip {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 4px 12px;
+      font-size: .75rem;
+      font-family: var(--mono);
+      color: var(--muted);
+    }
+
+    /* ── Features grid ── */
+    .features-section {
+      padding: 100px 0;
+      border-top: 1px solid var(--border);
+    }
+
+    .features-header {
+      text-align: center;
+      margin-bottom: 64px;
+    }
+
+    .features-header .section-desc {
+      margin: 0 auto;
+    }
+
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 2px;
+      background: var(--border);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+    }
+
+    .feature-card {
+      background: var(--surface);
+      padding: 36px 32px;
+      transition: background .2s;
+      position: relative;
+      overflow: hidden;
+    }
+    .feature-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(139,92,246,.4), transparent);
+      opacity: 0;
+      transition: opacity .3s;
+    }
+    .feature-card:hover { background: var(--card); }
+    .feature-card:hover::before { opacity: 1; }
+
+    .feature-icon {
+      width: 48px; height: 48px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+      margin-bottom: 20px;
+    }
+
+    .icon-purple { background: rgba(139,92,246,.12); }
+    .icon-gold   { background: rgba(212,168,83,.12); }
+    .icon-cyan   { background: rgba(6,182,212,.12); }
+    .icon-green  { background: rgba(74,222,128,.12); }
+    .icon-pink   { background: rgba(236,72,153,.12); }
+    .icon-orange { background: rgba(251,146,60,.12); }
+
+    .feature-card h3 {
+      font-size: 1rem;
+      font-weight: 600;
+      margin-bottom: 10px;
+      letter-spacing: -.01em;
+    }
+
+    .feature-card p {
+      font-size: .875rem;
+      color: var(--muted);
+      line-height: 1.65;
+    }
+
+    /* ── Quote ── */
+    .quote-section {
+      padding: 80px 0;
+    }
+
+    .quote-card {
+      background: linear-gradient(135deg, rgba(139,92,246,.06), rgba(212,168,83,.04));
+      border: 1px solid rgba(139,92,246,.2);
+      border-radius: 24px;
+      padding: 56px;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .quote-card::before {
+      content: '"';
+      position: absolute;
+      top: -20px;
+      left: 32px;
+      font-size: 160px;
+      font-weight: 900;
+      color: rgba(139,92,246,.06);
+      font-family: Georgia, serif;
+      line-height: 1;
+    }
+
+    .quote-text {
+      font-size: clamp(1.2rem, 2.5vw, 1.6rem);
+      font-weight: 500;
+      line-height: 1.5;
+      letter-spacing: -.01em;
+      max-width: 720px;
+      margin: 0 auto 28px;
+    }
+
+    .quote-author {
+      font-size: .85rem;
+      color: var(--muted);
+      font-family: var(--mono);
+    }
+
+    .quote-author span {
+      color: var(--accent);
+    }
+
+    /* ── Models timeline ── */
+    .models-section {
+      padding: 100px 0;
+      border-top: 1px solid var(--border);
+    }
+
+    .models-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 16px;
+      margin-top: 48px;
+    }
+
+    .model-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+      position: relative;
+      overflow: hidden;
+      transition: border-color .2s, transform .2s;
+    }
+    .model-card:hover {
+      border-color: rgba(139,92,246,.3);
+      transform: translateY(-2px);
+    }
+
+    .model-version {
+      font-family: var(--mono);
+      font-size: .7rem;
+      color: var(--muted);
+      margin-bottom: 6px;
+      text-transform: uppercase;
+      letter-spacing: .1em;
+    }
+
+    .model-name {
+      font-size: 1.1rem;
+      font-weight: 700;
+      letter-spacing: -.02em;
+      margin-bottom: 12px;
+    }
+
+    .model-bar {
+      height: 3px;
+      border-radius: 2px;
+      margin-bottom: 16px;
+    }
+
+    .model-desc {
+      font-size: .8rem;
+      color: var(--muted);
+      line-height: 1.6;
+    }
+
+    .model-badge {
+      position: absolute;
+      top: 16px; right: 16px;
+      background: rgba(74,222,128,.12);
+      border: 1px solid rgba(74,222,128,.25);
+      color: #4ade80;
+      font-size: .65rem;
+      font-family: var(--mono);
+      padding: 2px 8px;
+      border-radius: 100px;
+      text-transform: uppercase;
+      letter-spacing: .06em;
+    }
+
+    /* ── Footer ── */
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 48px 0;
+      margin-top: 60px;
+    }
+
+    .footer-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+
+    .footer-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: .85rem;
+      color: var(--muted);
+    }
+
+    .footer-links {
+      display: flex;
+      gap: 24px;
+      list-style: none;
+    }
+
+    .footer-links a {
+      font-size: .8rem;
+      color: var(--muted);
+      text-decoration: none;
+      transition: color .2s;
+    }
+    .footer-links a:hover { color: var(--text); }
+
+    /* ── Scrollbar ── */
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: var(--bg); }
+    ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+    ::-webkit-scrollbar-thumb:hover { background: var(--muted); }
+
+    /* ── Responsive ── */
+    @media (max-width: 640px) {
+      .nav-links { display: none; }
+      .timeline::before { left: 24px; }
+      .timeline-marker { width: 48px; }
+      .timeline-item { gap: 20px; }
+      .quote-card { padding: 36px 24px; }
+      .footer-inner { flex-direction: column; align-items: flex-start; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Ambient glows -->
+  <div class="ambient ambient-1"></div>
+  <div class="ambient ambient-2"></div>
+  <div class="ambient ambient-3"></div>
+
+  <!-- Navigation -->
+  <nav>
+    <div class="nav-inner">
+      <div class="nav-logo">
+        <div class="logo-icon">⚡</div>
+        Claude Code
+      </div>
+      <ul class="nav-links">
+        <li><a href="#histoire">Histoire</a></li>
+        <li><a href="#fonctionnalites">Fonctionnalités</a></li>
+        <li><a href="#modeles">Modèles</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <!-- Hero -->
+  <section class="hero">
+    <div class="container">
+      <div class="hero-badge">
+        <div class="hero-badge-dot"></div>
+        by Anthropic · 2025
+      </div>
+
+      <h1>
+        L'IA qui code<br />
+        <span class="gradient-text">à vos côtés</span>
+      </h1>
+
+      <p class="hero-sub">
+        Claude Code est l'outil de développement assisté par IA d'Anthropic —
+        un agent de terminal qui comprend votre codebase, exécute des commandes
+        et livre des résultats concrets.
+      </p>
+
+      <a href="#histoire" class="hero-cta">
+        Découvrir l'histoire
+        <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M7 17L17 7M17 7H7M17 7v10"/></svg>
+      </a>
+
+      <!-- Terminal preview -->
+      <div class="hero-terminal">
+        <div class="terminal-bar">
+          <div class="terminal-dot dot-red"></div>
+          <div class="terminal-dot dot-yellow"></div>
+          <div class="terminal-dot dot-green"></div>
+          <div class="terminal-title">claude-code — bash</div>
+        </div>
+        <div class="terminal-body">
+          <div><span class="t-prompt">~/projet</span> <span class="t-cmd">claude</span></div>
+          <div class="t-comment"># Claude Code démarre et analyse votre projet...</div>
+          <div>&nbsp;</div>
+          <div><span class="t-output">✦  Anthropic Claude Code</span> <span class="t-gold">v1.0.0</span></div>
+          <div class="t-comment">#  Modèle : claude-opus-4 · Contexte : 200K tokens</div>
+          <div>&nbsp;</div>
+          <div><span class="t-prompt">›</span> <span class="t-cmd">Corrige le bug dans src/auth.ts et écris les tests</span></div>
+          <div>&nbsp;</div>
+          <div><span class="t-success">●</span>  Lecture de 12 fichiers…</div>
+          <div><span class="t-success">●</span>  Identification du problème ligne 84</div>
+          <div><span class="t-success">●</span>  Correction appliquée · 3 tests rédigés</div>
+          <div><span class="t-success">✔</span>  <span class="t-gold">Tous les tests passent</span> <span class="t-cursor"></span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Stats -->
+  <section class="stats">
+    <div class="container">
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-value gradient-text">200K</div>
+          <div class="stat-label">Tokens de contexte</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-value gradient-text">2025</div>
+          <div class="stat-label">Année de lancement</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-value gradient-text">∞</div>
+          <div class="stat-label">Langages supportés</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-value gradient-text">MCP</div>
+          <div class="stat-label">Protocole d'extensions</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Timeline / Histoire -->
+  <section class="timeline-section" id="histoire">
+    <div class="container">
+      <div class="timeline-header">
+        <div class="section-label">// Chronologie</div>
+        <h2 class="section-title">L'histoire de<br /><span class="gradient-text">Claude Code</span></h2>
+        <p class="section-desc">
+          De la recherche interne à l'outil de développement IA le plus avancé du marché,
+          retracez chaque étape clé de l'évolution de Claude Code.
+        </p>
+      </div>
+
+      <div class="timeline">
+
+        <div class="timeline-item">
+          <div class="timeline-marker">
+            <div class="timeline-dot active"></div>
+            <div class="timeline-date">2021</div>
+          </div>
+          <div class="timeline-card">
+            <div class="timeline-tag">Origines</div>
+            <h3>Fondation d'Anthropic</h3>
+            <p>
+              Dario Amodei, Daniela Amodei et d'anciens chercheurs d'OpenAI fondent Anthropic
+              avec une mission centrale : construire des systèmes d'IA sûrs, fiables et compréhensibles.
+              La philosophie <em>Constitutional AI</em> est posée comme socle de tous les modèles à venir.
+            </p>
+            <div class="timeline-features">
+              <span class="feature-chip">Constitutional AI</span>
+              <span class="feature-chip">Sécurité IA</span>
+              <span class="feature-chip">Recherche fondamentale</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="timeline-item">
+          <div class="timeline-marker">
+            <div class="timeline-dot"></div>
+            <div class="timeline-date">2023</div>
+          </div>
+          <div class="timeline-card">
+            <div class="timeline-tag">Lancement</div>
+            <h3>Claude 1 — Premier modèle public</h3>
+            <p>
+              Anthropic lance Claude, son premier grand modèle de langage accessible au public.
+              Le modèle se distingue par ses capacités de raisonnement et sa fenêtre de contexte
+              étendue (100 K tokens), inédite à l'époque. Les développeurs commencent à explorer
+              son usage pour la génération et l'analyse de code.
+            </p>
+            <div class="timeline-features">
+              <span class="feature-chip">100K contexte</span>
+              <span class="feature-chip">API Anthropic</span>
+              <span class="feature-chip">Claude 1 & 2</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="timeline-item">
+          <div class="timeline-marker">
+            <div class="timeline-dot"></div>
+            <div class="timeline-date">2024</div>
+          </div>
+          <div class="timeline-card">
+            <div class="timeline-tag">Percée</div>
+            <h3>Claude 3 — La famille Haiku / Sonnet / Opus</h3>
+            <p>
+              La famille Claude 3 introduit trois tiers de modèles adaptés à des usages variés.
+              Claude 3 Opus atteint des performances de pointe sur les benchmarks de code.
+              Anthropic commence à développer en interne un outil CLI expérimental pour
+              automatiser des tâches de développement complexes avec Claude.
+            </p>
+            <div class="timeline-features">
+              <span class="feature-chip">Opus / Sonnet / Haiku</span>
+              <span class="feature-chip">200K tokens</span>
+              <span class="feature-chip">Vision multimodale</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="timeline-item">
+          <div class="timeline-marker">
+            <div class="timeline-dot active"></div>
+            <div class="timeline-date">Fév 2025</div>
+          </div>
+          <div class="timeline-card">
+            <div class="timeline-tag">Naissance</div>
+            <h3>Claude Code — Lancement en beta</h3>
+            <p>
+              Anthropic dévoile Claude Code lors d'un accès anticipé : un agent de terminal
+              capable de lire des fichiers, d'exécuter des commandes bash, de modifier du code
+              et de gérer des dépôts Git de manière autonome. Il fonctionne directement depuis
+              le terminal du développeur sans aucune interface graphique requise.
+            </p>
+            <div class="timeline-features">
+              <span class="feature-chip">CLI natif</span>
+              <span class="feature-chip">Lecture de fichiers</span>
+              <span class="feature-chip">Git intégré</span>
+              <span class="feature-chip">Bash natif</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="timeline-item">
+          <div class="timeline-marker">
+            <div class="timeline-dot active"></div>
+            <div class="timeline-date">Avr 2025</div>
+          </div>
+          <div class="timeline-card">
+            <div class="timeline-tag">Expansion</div>
+            <h3>Claude 3.7 & MCP — L'écosystème s'ouvre</h3>
+            <p>
+              Claude 3.7 Sonnet apporte un raisonnement étendu (<em>extended thinking</em>)
+              directement dans Claude Code. Le protocole MCP (Model Context Protocol)
+              est standardisé, permettant à Claude Code de se connecter à des serveurs tiers :
+              bases de données, APIs REST, Figma, Notion, GitHub, et bien d'autres.
+            </p>
+            <div class="timeline-features">
+              <span class="feature-chip">Extended thinking</span>
+              <span class="feature-chip">MCP protocol</span>
+              <span class="feature-chip">Intégrations tierces</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="timeline-item">
+          <div class="timeline-marker">
+            <div class="timeline-dot active"></div>
+            <div class="timeline-date">Mai 2025</div>
+          </div>
+          <div class="timeline-card">
+            <div class="timeline-tag">Disponibilité générale</div>
+            <h3>Claude Code v1.0 — GA & SDK Agent</h3>
+            <p>
+              Claude Code sort de sa phase bêta et devient officiellement disponible.
+              Anthropic publie simultanément le <em>Claude Agent SDK</em>, permettant aux équipes
+              de construire leurs propres agents IA sur la même infrastructure. Les intégrations
+              VS Code et JetBrains sont lancées. Claude 4 (Opus 4, Sonnet 4) devient le moteur
+              par défaut de Claude Code.
+            </p>
+            <div class="timeline-features">
+              <span class="feature-chip">Agent SDK</span>
+              <span class="feature-chip">VS Code / JetBrains</span>
+              <span class="feature-chip">Claude 4</span>
+              <span class="feature-chip">Sub-agents</span>
+              <span class="feature-chip">Hooks système</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="timeline-item">
+          <div class="timeline-marker">
+            <div class="timeline-dot active"></div>
+            <div class="timeline-date">2025 →</div>
+          </div>
+          <div class="timeline-card">
+            <div class="timeline-tag">Présent</div>
+            <h3>Claude Code sur le Web & GitHub Actions</h3>
+            <p>
+              Claude Code est désormais disponible via l'application web claude.ai/code,
+              des applications desktop macOS et Windows, ainsi que sous forme de GitHub Action.
+              Les équipes peuvent maintenant déployer Claude Code en CI/CD pour automatiser
+              reviews de code, corrections de bugs et génération de PRs directement dans leurs pipelines.
+            </p>
+            <div class="timeline-features">
+              <span class="feature-chip">Web app</span>
+              <span class="feature-chip">Desktop app</span>
+              <span class="feature-chip">GitHub Actions</span>
+              <span class="feature-chip">Remote execution</span>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- Quote -->
+  <section class="quote-section">
+    <div class="container">
+      <div class="quote-card">
+        <p class="quote-text">
+          "Nous voulons que les développeurs passent leur temps à résoudre des problèmes difficiles,
+          pas à lutter contre leurs outils. Claude Code est conçu pour être un vrai collaborateur —
+          pas juste un compléteur de code."
+        </p>
+        <div class="quote-author">— Équipe Anthropic · <span>Claude Code Team</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Features -->
+  <section class="features-section" id="fonctionnalites">
+    <div class="container">
+      <div class="features-header">
+        <div class="section-label">// Fonctionnalités</div>
+        <h2 class="section-title">Pensé pour les développeurs</h2>
+        <p class="section-desc">
+          Claude Code ne se contente pas de suggérer du code.
+          Il comprend, exécute, itère et livre.
+        </p>
+      </div>
+
+      <div class="features-grid">
+        <div class="feature-card">
+          <div class="feature-icon icon-purple">🗂</div>
+          <h3>Compréhension de codebase</h3>
+          <p>Lit et indexe l'ensemble de votre projet pour comprendre l'architecture,
+             les conventions et les dépendances avant d'agir.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon icon-gold">⚡</div>
+          <h3>Exécution bash native</h3>
+          <p>Exécute des commandes shell, scripts, tests et builds directement
+             dans votre terminal avec votre environnement local.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon icon-cyan">🔗</div>
+          <h3>Git & GitHub intégrés</h3>
+          <p>Crée des branches, commits, PRs et gère les conflits de fusion
+             de manière autonome ou guidée par vos instructions.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon icon-green">🧩</div>
+          <h3>MCP — Model Context Protocol</h3>
+          <p>Connectez Claude Code à n'importe quel service externe : bases de données,
+             APIs, Notion, Figma, Slack et des centaines d'autres outils.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon icon-pink">🤖</div>
+          <h3>Multi-agents (sub-agents)</h3>
+          <p>Lance des agents spécialisés en parallèle pour accélérer les tâches complexes :
+             exploration, refactoring, tests — en simultané.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon icon-orange">🔒</div>
+          <h3>Contrôle & permissions</h3>
+          <p>Système de permissions granulaire : approuvez ou refusez chaque
+             action. Claude Code ne prend jamais d'initiative destructrice sans confirmation.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Models -->
+  <section class="models-section" id="modeles">
+    <div class="container">
+      <div class="section-label">// Modèles</div>
+      <h2 class="section-title">La famille Claude 4</h2>
+      <p class="section-desc">
+        Claude Code s'appuie sur la génération Claude 4, les modèles les plus capables d'Anthropic
+        pour le développement logiciel.
+      </p>
+
+      <div class="models-grid">
+        <div class="model-card">
+          <div class="model-version">claude-opus-4-8</div>
+          <div class="model-name">Opus 4</div>
+          <div class="model-bar" style="background: linear-gradient(90deg, #8b5cf6, #d4a853);"></div>
+          <div class="model-badge">Flagship</div>
+          <div class="model-desc">
+            Le modèle le plus puissant. Raisonnement profond, tâches complexes multi-étapes,
+            architecture système et refactoring à grande échelle.
+          </div>
+        </div>
+        <div class="model-card">
+          <div class="model-version">claude-sonnet-4-6</div>
+          <div class="model-name">Sonnet 4</div>
+          <div class="model-bar" style="background: linear-gradient(90deg, #06b6d4, #8b5cf6);"></div>
+          <div class="model-badge">Défaut</div>
+          <div class="model-desc">
+            Le meilleur équilibre vitesse / intelligence. Idéal pour la majorité des tâches
+            de développement quotidiennes avec une latence faible.
+          </div>
+        </div>
+        <div class="model-card">
+          <div class="model-version">claude-haiku-4-5</div>
+          <div class="model-name">Haiku 4</div>
+          <div class="model-bar" style="background: linear-gradient(90deg, #4ade80, #06b6d4);"></div>
+          <div class="model-desc">
+            Ultra-rapide et économique. Parfait pour les tâches répétitives, la génération
+            de boilerplate et les pipelines CI/CD à fort volume.
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer>
+    <div class="container">
+      <div class="footer-inner">
+        <div class="footer-left">
+          <div class="logo-icon" style="width:24px;height:24px;font-size:12px;">⚡</div>
+          Claude Code — Anthropic &nbsp;·&nbsp; 2025
+        </div>
+        <ul class="footer-links">
+          <li><a href="https://code.claude.com">claude.ai/code</a></li>
+          <li><a href="https://docs.anthropic.com">Documentation</a></li>
+          <li><a href="https://github.com/anthropics/claude-code">GitHub</a></li>
+        </ul>
+      </div>
+    </div>
+  </footer>
+
+</body>
+</html>
